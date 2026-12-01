@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Đếm ngược theo giờ G</title>
+<style>
+:root{color-scheme:dark;--bg:#000;--card:#101114;--tx:#f2f4f8;--mu:#7d8594;--ac:#4f8cff;--ok:#3ddc84;--wn:#ffb020;--bad:#ff5c5c;--bd:#22252c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{background:#000}
+body{margin:0;color:var(--tx);font:15px/1.3 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
+main{max-width:520px;margin:0 auto;padding:12px}
+header{display:flex;justify-content:space-between;align-items:center;margin:2px 2px 10px}
+h1{font-size:17px;margin:0;font-weight:600;color:var(--mu)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:10px 14px;margin-bottom:8px;position:relative}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--mu)}
+.top b{color:var(--tx);font-weight:600;font-size:14px}
+.tag{font-size:11px;border:1px solid var(--bd);border-radius:6px;padding:1px 6px;margin-left:6px;color:var(--mu)}
+.big{font-family:ui-rounded,"SF Pro Rounded","Nunito",system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:clamp(28px,8.5vw,36px);font-weight:500;text-align:center;margin:6px 0 2px;letter-spacing:0;line-height:1.1;color:var(--ok)}
+.big u{text-decoration:none;opacity:.4;margin:0 .05em;font-weight:400}
+.big i{font-style:normal;color:var(--ac);margin-right:.25em;font-size:.6em;font-weight:600;vertical-align:.12em}
+.big.soon{color:var(--wn)}.big.past{color:var(--bad)}
+.sub{text-align:center;font-size:12px;color:var(--mu)}
+.g{border-color:#2b3a5c;background:linear-gradient(180deg,#121a2b,#101114)}
+.g .big{font-size:clamp(34px,10.5vw,44px)}
+input,select,button{font:inherit;color:var(--tx);background:#16181d;border:1px solid var(--bd);border-radius:12px;padding:9px 10px;min-height:42px}
+input{width:100%}
+button{cursor:pointer}
+button.p{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
+button.x{min-height:28px;padding:0 9px;font-size:12px;color:var(--bad);background:transparent}
+.row{display:flex;gap:6px;margin-top:8px}
+.row>*{flex:1;min-width:0}
+.seg{display:flex;gap:6px;margin:8px 0 0}
+.seg button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+#form{display:none}#form.open{display:block}
+#tg{width:100%;margin:2px 0 8px;background:transparent;border-style:dashed;color:var(--ac)}
+#gear{min-height:34px;padding:0 10px;background:transparent}
+.srow{display:flex;align-items:center;gap:8px;margin-top:8px}.srow span{flex:0 0 52px;color:var(--mu)}.srow select{flex:1}
+.note{font-size:12px;color:var(--mu);margin-top:8px}
+.bn{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));background:var(--ac);color:#fff;border-radius:14px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:600;z-index:5}.bn[hidden]{display:none}.bn button{background:rgba(0,0,0,.25);border-color:transparent;color:#fff;min-height:34px}
+</style>
+</head>
+<body>
+<main>
+<header><h1>⏱ Đếm ngược · Giờ G</h1><button id="gear" aria-label="Cài đặt">⚙</button></header>
+<div class="card" id="set" hidden>
+  <div class="top"><b>Báo khi đến giờ</b><span></span></div>
+  <div class="srow"><span>Rung</span><select id="sv"><option value="1">Bật</option><option value="0">Tắt</option></select></div>
+  <div class="srow"><span>Chuông</span><select id="ss"><option value="none">Không chuông</option><option value="bell">Chuông ngân</option><option value="soft">Nhẹ nhàng</option><option value="beep">Bíp bíp</option><option value="alarm">Báo thức</option></select><button id="st" style="flex:0 0 64px">Thử</button></div>
+  <div class="srow"><span>Mỗi lần</span><select id="sd"><option value="3">3 giây</option><option value="5">5 giây</option><option value="10">10 giây</option><option value="15">15 giây</option><option value="30">30 giây</option></select></div>
+  <div class="srow"><span>Lặp lại</span><select id="sr"><option value="0">Chỉ một lần</option><option value="1">Lặp đến khi bấm Tắt</option></select></div>
+  <div class="srow"><span>Nghỉ</span><select id="sgp"><option value="3">3 giây</option><option value="5">5 giây</option><option value="10">10 giây</option><option value="30">30 giây</option></select></div>
+  <div class="note">Cần giữ trang này mở và màn hình sáng. iPhone không cho web dùng nhạc chuông hệ thống, và trình duyệt iPhone không hỗ trợ rung (Android thì có). Gạt công tắc im lặng sang chế độ chuông để nghe được tiếng.</div>
+</div>
+<div class="bn" id="bn" hidden><span id="bnt"></span><button id="bx">Tắt</button></div>
+
+<div class="card g">
+  <div class="top"><span><b>Giờ G</b><span class="tag">mốc chính</span></span></div>
+  <div id="gbig"></div>
+  <div class="row"><input id="g" type="datetime-local" step="1"><button class="p" id="gs" style="flex:0 0 78px">Đặt G</button></div>
+</div>
+
+<div id="list"></div>
+
+<button id="tg">+ Thêm bộ đếm</button>
+<div class="card" id="form">
+  <input id="nm" placeholder="Tên (không bắt buộc)">
+  <div class="seg"><button id="m1" class="on">G ± t</button><button id="m2">Giờ đầy đủ</button></div>
+  <div id="f1"><div class="row"><select id="sg" style="flex:0 0 76px"><option value="-1">G −</option><option value="1">G +</option></select>
+    <input id="th" type="number" min="0" placeholder="giờ" inputmode="numeric">
+    <input id="tm" type="number" min="0" placeholder="phút" inputmode="numeric">
+    <input id="ts" type="number" min="0" placeholder="giây" inputmode="numeric"></div></div>
+  <div id="f2" hidden><div class="row"><input id="ab" type="datetime-local" step="1"></div></div>
+  <div class="row"><button class="p" id="add">Thêm</button></div>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const KEY="dn_v1";
+let S={g:0,t:[],set:{vib:1,snd:"bell"}},mode=1;
+function load(){try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.g)S=v}catch(e){}
+ S.set=Object.assign({vib:1,snd:"bell",dur:5,rep:0,gap:5},S.set||{});
+ if(!S.g){const d=new Date();d.setMinutes(0,0,0);S.g=d.getTime()+36e5}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const loc=ms=>new Date(ms-new Date(ms).getTimezoneOffset()*6e4).toISOString().slice(0,19);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const p2=n=>String(n).padStart(2,"0");
+const fmtDT=ms=>new Date(ms).toLocaleString("vi-VN",{weekday:"short",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit"});
+function target(t){return t.mode===2?t.abs:S.g+t.sg*((t.h|0)*3600+(t.m|0)*60+(t.s|0))*1000}
+function big(tg){const ms=tg-Date.now(),past=ms<0;let s=Math.floor(Math.abs(ms)/1000);
+ const d=Math.floor(s/86400);s%=86400;const h=Math.floor(s/3600),m=Math.floor(s%3600/60),sc=s%60;
+ const cls=past?"past":(ms<36e5?"soon":"");
+ return`<div class="big ${cls}">${d?`<i>${d}D</i>`:""}${h}<u>:</u>${p2(m)}<u>:</u>${p2(sc)}</div><div class="sub">${past?"Đã qua":"Còn lại"} · ${fmtDT(tg)}</div>`}
+function desc(t){if(t.mode===2)return"giờ cố định";const x=[];if(t.h)x.push(t.h+"g");if(t.m)x.push(t.m+"p");if(t.s)x.push(t.s+"s");
+ return"G "+(t.sg<0?"−":"+")+" "+(x.join(" ")||"0")}
+function render(){$("gbig").innerHTML=big(S.g);
+ $("list").innerHTML=S.t.map((t,i)=>`<div class="card"><div class="top"><span><b>${esc(t.name||"Bộ đếm "+(i+1))}</b><span class="tag">${esc(desc(t))}</span></span><button class="x" data-d="${i}">Xóa</button></div>${big(target(t))}</div>`).join("")}
+$("gs").onclick=()=>{const v=new Date($("g").value).getTime();if(v){S.g=v;save();render()}};
+$("list").onclick=e=>{const d=e.target.dataset.d;if(d!=null){S.t.splice(+d,1);save();render()}};
+function setMode(m){mode=m;$("m1").classList.toggle("on",m===1);$("m2").classList.toggle("on",m===2);$("f1").hidden=m!==1;$("f2").hidden=m!==2}
+$("m1").onclick=()=>setMode(1);$("m2").onclick=()=>setMode(2);
+$("tg").onclick=()=>{const f=$("form");f.classList.toggle("open");$("tg").textContent=f.classList.contains("open")?"Đóng":"+ Thêm bộ đếm"};
+$("add").onclick=()=>{const name=$("nm").value.trim();let t;
+ if(mode===1){t={mode:1,name,sg:+$("sg").value,h:+$("th").value||0,m:+$("tm").value||0,s:+$("ts").value||0}}
+ else{const v=new Date($("ab").value).getTime();if(!v){$("ab").focus();return}t={mode:2,name,abs:v}}
+ S.t.push(t);save();render();$("nm").value="";["th","tm","ts"].forEach(i=>$(i).value="");$("tg").click()};
+let ac,mg,bt,rt,last=Date.now();
+function vib(){try{const p=[];for(let i=0;i<Math.ceil(S.set.dur*1000/650);i++)p.push(400,250);navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+function ring(){if(+S.set.vib)vib();play(S.set.snd)}
+function unlock(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=="running")ac.resume()}catch(e){}}
+["click","touchstart"].forEach(ev=>document.addEventListener(ev,unlock,{passive:true}));
+const SND={bell:{w:"sine",f:[880],p:1,d:.9,a:.6},soft:{w:"triangle",f:[523,659,784],p:.4,d:.35,a:.5},beep:{w:"square",f:[1000],p:.5,d:.15,a:.15},alarm:{w:"sawtooth",f:[800,600],p:.3,d:.25,a:.15}};
+function play(k){const d=SND[k];if(!d||!ac||ac.state!=="running")return;
+ try{mg=ac.createGain();mg.gain.value=.5;mg.connect(ac.destination);const t0=ac.currentTime;
+  for(let i=0,t=0;t<S.set.dur-.1;i++,t+=d.p){const o=ac.createOscillator(),g=ac.createGain();o.type=d.w;o.frequency.value=d.f[i%d.f.length];
+   g.gain.setValueAtTime(.0001,t0+t);g.gain.linearRampToValueAtTime(d.a,t0+t+.02);g.gain.exponentialRampToValueAtTime(.001,t0+t+d.d);
+   o.connect(g);g.connect(mg);o.start(t0+t);o.stop(t0+t+d.d+.05)}}catch(e){}}
+function stopAlarm(){try{mg&&mg.gain.setValueAtTime(0,ac.currentTime)}catch(e){}try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}$("bn").hidden=true;clearTimeout(bt);clearTimeout(rt)}
+function alarm(name){$("bnt").textContent="⏰ Đến giờ: "+name;$("bn").hidden=false;clearTimeout(bt);clearTimeout(rt);if(+S.set.rep){const T=(S.set.dur+S.set.gap)*1000;rt=setTimeout(function again(){ring();rt=setTimeout(again,T)},T)}else bt=setTimeout(stopAlarm,S.set.dur*1000);
+ if(+S.set.vib)vib();
+ play(S.set.snd)}
+function tick(){const now=Date.now();
+ const all=[{n:"Giờ G",tg:S.g}].concat(S.t.map((t,i)=>({n:t.name||"Bộ đếm "+(i+1),tg:target(t)})));
+ const hit=all.filter(x=>x.tg>last&&x.tg<=now&&now-x.tg<30000);
+ if(hit.length)alarm(hit.map(x=>x.n).join(", "));
+ last=now;render()}
+$("gear").onclick=()=>{$("set").hidden=!$("set").hidden};
+$("sv").onchange=e=>{S.set.vib=+e.target.value;save()};
+$("ss").onchange=e=>{S.set.snd=e.target.value;save()};
+$("st").onclick=()=>{unlock();alarm("thử")};
+$("bx").onclick=stopAlarm;
+$("sd").onchange=e=>{S.set.dur=+e.target.value;save()};
+$("sr").onchange=e=>{S.set.rep=+e.target.value;save()};
+$("sgp").onchange=e=>{S.set.gap=+e.target.value;save()};
+load();$("sv").value=S.set.vib;$("ss").value=S.set.snd;$("sd").value=S.set.dur;$("sr").value=S.set.rep;$("sgp").value=S.set.gap;
+$("g").value=loc(S.g);$("ab").value=loc(S.g);render();setInterval(tick,1000);
+</script>
+</body>
+</html>
